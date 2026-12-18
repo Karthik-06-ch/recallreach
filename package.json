@@ -1,0 +1,1 @@
+{"description":"Outbound prospecting agent that learns from every interaction, powered by Hindsight memory","engines":{"node":">=18"},"license":"MIT","main":"server.js","name":"recallreach","scripts":{"start":"node server.js"},"version":"1.0.0"}
