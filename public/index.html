@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RecallReach — Outreach Agent That Learns</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#2a313c;--txt:#e6edf3;--mut:#8b949e;--acc:#f0883e;--grn:#3fb950;--blu:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:22px}h1 span{color:var(--acc)}.sub{color:var(--mut);font-size:13px;margin-top:3px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;background:var(--card)}
+.badge b{color:var(--grn)}
+main{display:grid;grid-template-columns:300px 1fr 320px;gap:16px;padding:16px;max-width:1500px;margin:auto}
+@media(max-width:1050px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 12px}
+.prospect{padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;cursor:pointer}
+.prospect:hover,.prospect.sel{border-color:var(--acc)}
+.prospect b{font-size:14px}.meta{color:var(--mut);font-size:12px;margin-top:2px}
+.stage{float:right;font-size:11px;color:var(--blu);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
+.ev{margin-bottom:14px;position:relative}.ev:before{content:"";position:absolute;left:-21px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.ev .meta b{color:var(--txt)}.reply{color:var(--grn)}.obj{color:var(--acc)}
+button{background:var(--acc);color:#111;border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500;padding:6px 12px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.compare{grid-template-columns:1fr}}
+.draft{border:1px solid var(--line);border-radius:10px;padding:13px;font-size:14px;line-height:1.55;white-space:pre-wrap}
+.draft.after{border-color:var(--grn)}.draft h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.draft.before h3{color:var(--mut)}.draft.after h3{color:var(--grn)}
+.bar{height:8px;background:#21262d;border-radius:99px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--grn)}
+.row{display:flex;justify-content:space-between;font-size:13px}
+input,select,textarea{width:100%;background:#0d1117;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px;margin-bottom:9px;font:inherit;font-size:13px}
+label{font-size:12px;color:var(--mut)}
+ul{margin:6px 0;padding-left:18px;font-size:13px;color:var(--mut);line-height:1.6}
+.stats{display:flex;gap:18px;flex-wrap:wrap}.stats b{font-size:20px;display:block}.stats span{font-size:11px;color:var(--mut);text-transform:uppercase}
+.mem{font-size:12px;color:var(--mut);border-top:1px dashed var(--line);padding:7px 0;line-height:1.5}
+</style></head><body>
+<header>
+  <div><h1>Recall<span>Reach</span></h1><div class="sub">Outbound prospecting agent that learns from every interaction — powered by Hindsight memory</div></div>
+  <div><span class="badge" id="backend">memory: …</span> <span class="badge" id="llm">llm: …</span>
+  <button class="ghost" onclick="resetDemo()">Reset demo</button></div>
+</header>
+<main>
+  <section><div class="card"><h2>Prospects</h2><div id="prospects"></div></div></section>
+  <section>
+    <div class="card"><div class="stats" id="stats"></div></div>
+    <div class="card"><h2 id="detailTitle">Select a prospect</h2><div class="tl" id="timeline"></div>
+      <button onclick="genDraft()">🧠 Draft follow-up (recall + reflect)</button>
+      <div id="draftOut" style="margin-top:14px"></div>
+    </div>
+    <div class="card"><h2>Add interaction → agent retains &amp; learns</h2>
+      <label>Angle used</label><select id="fAngle">
+        <option>seo-google</option><option>demo-first</option><option>intake-season</option>
+        <option>portfolio-verify</option><option>competitor-gap</option><option>social-proof</option>
+        <option>generic-features</option><option>price-led</option></select>
+      <label>Message sent</label><textarea id="fMsg" rows="2" placeholder="What did you send?"></textarea>
+      <label>Their reply</label><textarea id="fReply" rows="2" placeholder="What did they say?"></textarea>
+      <label>Objection</label><select id="fObj"><option value="">none</option><option>price</option>
+        <option>already-have-website</option><option>already-have-something</option>
+        <option>referrals-enough</option><option>timing</option><option>wrong-number</option></select>
+      <label>Outcome</label><select id="fOutcome"><option>replied</option><option>interested</option>
+        <option>meeting</option><option>won</option><option>objection</option><option>no-reply</option></select>
+      <button onclick="addInteraction()">Retain memory</button> <span id="addMsg" class="meta"></span>
+    </div>
+  </section>
+  <section><div class="card"><h2>What the agent has learned</h2><div id="learned"></div></div>
+    <div class="card"><h2>Recalled memories</h2><div id="recalled"><p class="meta">Generate a draft to see recall in action.</p></div></div>
+  </section>
+</main>
+<script>
+let current=null, prospects=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(p,m,b){const r=await fetch(p,{method:m||"GET",headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});return r.json()}
+async function init(){
+  const s=await api("/api/status");
+  $("backend").innerHTML="memory: <b>"+esc(s.backend)+"</b> · bank "+esc(s.bank);
+  $("llm").innerHTML="llm: <b>"+esc(s.llm)+"</b>";
+  prospects=await api("/api/prospects"); renderProspects(); await renderInsights();
+  select(prospects[0].id);
+}
+function renderProspects(){
+  $("prospects").innerHTML=prospects.map(p=>
+   `<div class="prospect ${current===p.id?"sel":""}" onclick="select('${p.id}')">
+     <span class="stage">${esc(p.stage)}</span><b>${esc(p.name)}</b>
+     <div class="meta">${esc(p.segment)} · ${esc(p.city)}</div><div class="meta">${esc(p.hook)}</div></div>`).join("");
+}
+async function select(id){
+  current=id; renderProspects();
+  const d=await api("/api/prospects/"+id);
+  $("detailTitle").textContent=d.prospect.name+" — memory timeline";
+  $("timeline").innerHTML=d.timeline.length?d.timeline.map(i=>
+   `<div class="ev"><div class="meta"><b>${esc(i.day)}</b> · ${esc(i.type)} · angle <b>${esc(i.angle)}</b> · outcome <b>${esc(i.outcome)}</b></div>
+     <div>${esc(i.message)}</div>
+     ${i.reply?`<div class="reply">↩ “${esc(i.reply)}”</div>`:""}
+     ${i.objection?`<div class="obj">⚠ objection: ${esc(i.objection)}</div>`:""}</div>`).join("")
+   :"<p class='meta'>No interactions yet — agent knows nothing about them.</p>";
+  $("draftOut").innerHTML="";
+}
+async function genDraft(){
+  $("draftOut").innerHTML="<p class='meta'>Recalling memories, reflecting on lessons…</p>";
+  const d=await api(`/api/prospects/${current}/draft`,"POST",{});
+  $("draftOut").innerHTML=`<div class="compare">
+    <div class="draft before"><h3>❌ Without memory (stateless agent)</h3>${esc(d.before)}</div>
+    <div class="draft after"><h3>✅ With Hindsight memory (${esc(d.via)})</h3>${esc(d.after)}</div></div>
+    <ul>${d.reasoning.map(r=>"<li>"+esc(r)+"</li>").join("")}</ul>`;
+  $("recalled").innerHTML=d.recalled.map(r=>`<div class="mem">[${esc(r.source)}] ${esc(r.content)}</div>`).join("")||"<p class='meta'>No memories recalled.</p>";
+}
+async function addInteraction(){
+  const r=await api(`/api/prospects/${current}/interactions`,"POST",{
+    angle:$("fAngle").value,message:$("fMsg").value,reply:$("fReply").value,
+    objection:$("fObj").value,outcome:$("fOutcome").value});
+  $("addMsg").textContent="✓ Retained. Regenerate the draft — it just got smarter.";
+  prospects=await api("/api/prospects"); await select(current); await renderInsights();
+}
+async function renderInsights(){
+  const d=await api("/api/insights");
+  $("stats").innerHTML=[[d.totals.prospects,"prospects"],[d.totals.interactions,"interactions"],
+    [d.totals.memories,"memories retained"],[d.totals.positive,"positive outcomes"]]
+    .map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("");
+  $("learned").innerHTML=
+    "<h2>Winning angle per segment</h2>"+d.winningAnglePerSegment.map(w=>
+      `<div class="row"><span>${esc(w.segment)} → <b>${esc(w.angle)}</b></span><span>${w.replyRate}% (${w.positive}/${w.sent})</span></div>
+       <div class="bar"><i style="width:${w.replyRate}%"></i></div>`).join("")+
+    "<h2 style='margin-top:14px'>All angles by reply rate</h2>"+d.angles.map(a=>
+      `<div class="row"><span>${esc(a.angle)}</span><span>${a.replyRate}% · ${a.positive}/${a.sent}</span></div>`).join("")+
+    "<h2 style='margin-top:14px'>Objection patterns</h2>"+(d.objections.map(o=>
+      `<div class="row"><span>${esc(o.objection)}</span><span>×${o.count}</span></div>`).join("")||"<p class='meta'>none yet</p>")+
+    (d.hindsightReflection?`<h2 style="margin-top:14px">Hindsight reflection</h2><p class="meta">${esc(d.hindsightReflection)}</p>`:"");
+}
+async function resetDemo(){await api("/api/reset","POST",{});init()}
+init();
+</script></body></html>
